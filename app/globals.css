@@ -586,6 +586,51 @@ button[data-slot="button"]:not(.notification-button) { box-shadow: none; }
 .nav-scrim { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
+.csv-import-body { display: flex; flex-direction: column; gap: 16px; padding: 18px 22px 20px; }
+.csv-import-instructions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.csv-import-instructions > div { min-width: 0; }
+.csv-import-instructions strong, .csv-review-heading strong { color: #354159; font-size: 13px; font-weight: 650; }
+.csv-import-instructions p { max-width: 430px; margin: 4px 0 0; color: #778398; font-size: 12px; line-height: 1.5; }
+.csv-import-instructions button { flex: 0 0 auto; min-height: 36px; font-size: 12px; }
+.csv-dropzone { display: flex; align-items: center; gap: 12px; min-height: 80px; padding: 14px; border: 1px dashed rgba(82,100,216,.38); border-radius: 8px; background: rgba(82,100,216,.035); cursor: pointer; transition: border-color .15s, background .15s; }
+.csv-dropzone:hover, .csv-dropzone:focus-within { border-color: var(--indigo); background: rgba(82,100,216,.07); }
+.csv-drop-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 8px; color: var(--indigo); background: rgba(82,100,216,.1); }
+.csv-drop-icon svg { width: 20px; height: 20px; }
+.csv-drop-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; gap: 4px; }
+.csv-drop-copy strong { overflow: hidden; color: #354159; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.csv-drop-copy small { color: #8993a4; font-size: 12px; line-height: 1.45; }
+.csv-browse-label { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; color: #526078; background: #fff; font-size: 12px; font-weight: 600; }
+.csv-import-error { margin: -5px 0 0; color: var(--destructive); font-size: 13px; }
+.csv-review { overflow: hidden; border: 1px solid var(--border); border-radius: 8px; }
+.csv-review-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border-bottom: 1px solid var(--border); background: #fafbfc; }
+.csv-review-heading > div:first-child { display: flex; flex-direction: column; gap: 3px; }
+.csv-review-heading small { color: #8993a4; font-size: 12px; }
+.csv-review-counts { display: flex; flex-wrap: wrap; gap: 8px; color: var(--teal); font-size: 12px; font-weight: 600; }
+.csv-review-counts span + span { color: var(--destructive); }
+.csv-preview-list { display: flex; flex-direction: column; }
+.csv-preview-row { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; align-items: center; gap: 5px 10px; padding: 9px 13px; border-bottom: 1px solid rgba(23,35,61,.06); }
+.csv-preview-row:last-child { border-bottom: 0; }
+.csv-preview-row-number { color: #8993a4; font-size: 12px; }
+.csv-preview-student { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.csv-preview-student strong { overflow: hidden; color: #354159; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.csv-preview-student small { overflow: hidden; color: #8993a4; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.csv-preview-status { color: var(--teal); font-size: 12px; font-weight: 650; }
+.csv-preview-status.invalid { color: var(--destructive); }
+.csv-preview-issues { grid-column: 2 / -1; color: var(--destructive); font-size: 12px; line-height: 1.45; }
+.csv-preview-more, .csv-skip-note { margin: 0; padding: 8px 13px; color: #8993a4; background: #fafbfc; font-size: 12px; }
+.csv-skip-note { border-top: 1px solid var(--border); color: #727e93; }
+.csv-import-body .form-actions { padding: 0; }
+.csv-import-body .form-actions button { min-height: 36px; font-size: 12px; }
+
+@media (max-width: 680px) {
+  .csv-import-body { padding: 15px; }
+  .csv-import-instructions { align-items: flex-start; flex-direction: column; }
+  .csv-dropzone { flex-wrap: wrap; }
+  .csv-browse-label { margin-left: 50px; }
+  .csv-review-heading { align-items: flex-start; flex-direction: column; }
+  .csv-preview-row { grid-template-columns: 42px minmax(0,1fr) auto; gap: 5px 7px; padding-inline: 9px; }
+}
+
 @media (min-width: 1500px) { .page-content { padding-inline: 42px; }.topbar { padding-inline: 42px; } }
 @media (max-width: 1200px) { .sidebar { width: 218px; min-width: 218px; }.stats-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; }.stat-card { padding-inline: 12px; }.toolbar { flex-wrap: wrap; }.toolbar-search { flex: 1 1 100%; }.dashboard-chart-grid { grid-template-columns: minmax(290px,.9fr) minmax(350px,1.3fr); } }
 @media (max-width: 900px) { .sidebar { width: 76px; min-width: 76px; padding-inline: 10px; }.sidebar .brand-lockup { justify-content: center; padding: 0; }.sidebar .brand-copy, .sidebar .workspace-label, .sidebar .workspace-chevron, .sidebar .nav-caption, .sidebar .nav-item span, .sidebar .term-card > span:last-child, .sidebar .admin-name, .sidebar .profile-more, .sidebar .collapse-button span { display: none; }.sidebar .workspace-switcher, .sidebar .term-card, .sidebar .admin-profile, .sidebar .nav-item, .sidebar .collapse-button { justify-content: center; padding-inline: 0; }.sidebar .nav-item { gap: 0; }.sidebar .nav-live-dot { position: absolute; margin: -17px 0 0 18px; }.sidebar .nav-item { position: relative; }.sidebar .workspace-switcher { background: transparent; border-color: transparent; }.sidebar .collapse-button { display: none; }.topbar { padding-inline: 22px; }.page-content { padding: 26px 22px 34px; }.app-footer { padding-inline: 22px; }.topbar-actions { gap: 12px; }.global-search { width: 170px; }.top-profile-name { display: none; }.stats-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }.dashboard-chart-grid { grid-template-columns: 1fr 1.2fr; }.dashboard-lower-grid { grid-template-columns: 1fr 1fr; }.report-builder-grid { grid-template-columns: minmax(220px,.8fr) minmax(350px,1.3fr); } }

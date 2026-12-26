@@ -8,7 +8,8 @@ import {
   SlidersHorizontal, Sparkles, Users, X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { initialData, type Activity, type Course, type Department, type Instructor, type Student, type UniversityData } from '@/lib/university'
+import { departments, initialData, type Activity, type Course, type Department, type Instructor, type Student, type UniversityData } from '@/lib/university'
+import type { ImportableStudent } from '@/lib/student-csv'
 import { ManagementPage } from '@/components/management-pages'
 import { OverviewPage, ReportsPage, ActivityPage, SettingsPage } from '@/components/insights-pages'
 
@@ -127,6 +128,33 @@ export function UniversityDashboard() {
     log(makeActivity('Student created', values.name, 'Create', `${values.department} · GPA ${values.gpa.toFixed(2)}`))
     announce(`${values.name} was added to the student directory.`)
     return true
+  }
+
+  const importStudents = (values: ImportableStudent[]) => {
+    if (!values.length) return 0
+    const ids = new Set(data.students.map((student) => student.id))
+    const emails = new Set(data.students.map((student) => student.email.trim().toLowerCase()))
+    for (const student of values) {
+      const birthDate = new Date(`${student.dob}T00:00:00Z`)
+      if (!Number.isSafeInteger(student.id) || student.id < 1 || student.name.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(student.email) || !Number.isFinite(birthDate.getTime()) || birthDate >= new Date() || !departments.includes(student.department) || !Number.isFinite(student.gpa) || student.gpa < 0 || student.gpa > 4) {
+        fail('Student import rejected', 'Student CSV', 'Validation', 'The selected CSV includes student details that failed validation. Review the flagged rows and try again.')
+        return 0
+      }
+      const email = student.email.trim().toLowerCase()
+      if (ids.has(student.id) || emails.has(email)) {
+        fail('Student import rejected', 'Student CSV', 'Validation', `Student ID ${student.id} or email ${email} is already in use. Review the flagged rows and try again.`)
+        return 0
+      }
+      ids.add(student.id)
+      emails.add(email)
+    }
+
+    const createdAt = new Date().toISOString()
+    const imported = values.map((student) => ({ ...student, name: student.name.trim(), email: student.email.trim().toLowerCase(), courseIds: [], createdAt }))
+    setData((current) => ({ ...current, students: [...imported, ...current.students] }))
+    log(makeActivity('Students imported', 'Student directory', 'Create', `${imported.length} student records imported from CSV.`))
+    announce(`${imported.length} ${imported.length === 1 ? 'student was' : 'students were'} added to the directory.`)
+    return imported.length
   }
 
   const updateStudent = (originalId: number, values: Omit<Student, 'courseIds' | 'createdAt'>) => {
@@ -377,7 +405,7 @@ export function UniversityDashboard() {
           ) : section === 'Settings' ? (
             <SettingsPage preferences={preferences} onPreferencesChange={updatePreferences} onReset={resetDemo} />
           ) : (
-            <ManagementPage section={section} data={data} search={search} compactRows={preferences.compactRows} onCompactRowsChange={(value) => updatePreferences({ compactRows: value })} onAddStudent={addStudent} onUpdateStudent={updateStudent} onDeleteStudent={deleteStudent} onAddCourse={addCourse} onUpdateCourse={updateCourse} onDeleteCourse={deleteCourse} onAddInstructor={addInstructor} onUpdateInstructor={updateInstructor} onDeleteInstructor={deleteInstructor} onEnroll={enroll} onRemoveEnrollment={removeEnrollment} onAssignCourse={assignCourse} />
+            <ManagementPage section={section} data={data} search={search} compactRows={preferences.compactRows} onCompactRowsChange={(value) => updatePreferences({ compactRows: value })} onAddStudent={addStudent} onImportStudents={importStudents} onUpdateStudent={updateStudent} onDeleteStudent={deleteStudent} onAddCourse={addCourse} onUpdateCourse={updateCourse} onDeleteCourse={deleteCourse} onAddInstructor={addInstructor} onUpdateInstructor={updateInstructor} onDeleteInstructor={deleteInstructor} onEnroll={enroll} onRemoveEnrollment={removeEnrollment} onAssignCourse={assignCourse} />
           )}
         </main>
         <footer className="app-footer"><span><ShieldCheck /> University administration</span><span>Prototype data · Stored in this browser</span><button type="button" onClick={() => announce('This prototype simulates the course system locally. No backend is connected.', 'success')}><CircleHelp /> Help</button></footer>

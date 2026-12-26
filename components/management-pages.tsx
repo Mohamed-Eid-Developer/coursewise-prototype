@@ -1,9 +1,11 @@
 'use client'
 
 import { FormEvent, useMemo, useState } from 'react'
-import { ArrowDownUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CirclePlus, ClipboardList, Eye, Filter, GraduationCap, MoreHorizontal, Search, SlidersHorizontal, Trash2, UserRoundPlus, Users, X } from 'lucide-react'
+import { ArrowDownUp, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CirclePlus, ClipboardList, Eye, Filter, GraduationCap, MoreHorizontal, Search, SlidersHorizontal, Trash2, Upload, UserRoundPlus, Users, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ageFromDob, departmentCode, departments, initials, shortDate, type Course, type Department, type Enrollment, type Instructor, type Student, type UniversityData } from '@/lib/university'
+import { StudentCsvImport } from '@/components/student-csv-import'
+import type { ImportableStudent } from '@/lib/student-csv'
 
 type ManagementSection = 'Students' | 'Courses' | 'Instructors' | 'Enrollments'
 type StudentValues = Omit<Student, 'courseIds' | 'createdAt'>
@@ -16,6 +18,7 @@ type Props = {
   compactRows: boolean
   onCompactRowsChange: (value: boolean) => void
   onAddStudent: (values: StudentValues) => boolean
+  onImportStudents: (values: ImportableStudent[]) => number
   onUpdateStudent: (id: number, values: StudentValues) => boolean
   onDeleteStudent: (id: number) => void
   onAddCourse: (values: CourseValues) => boolean
@@ -80,6 +83,7 @@ export function ManagementPage(props: Props) {
   const [assignInstructor, setAssignInstructor] = useState('')
   const [assignCourse, setAssignCourse] = useState('')
   const [formError, setFormError] = useState('')
+  const [studentImportOpen, setStudentImportOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('all')
   const [instructorFilter, setInstructorFilter] = useState('all')
@@ -141,6 +145,8 @@ export function ManagementPage(props: Props) {
   const studentRecord = profile?.type === 'student' ? props.data.students.find((item) => item.id === profile.id) : undefined
   const courseRecord = profile?.type === 'course' ? props.data.courses.find((item) => item.id === profile.id) : undefined
   const instructorRecord = profile?.type === 'instructor' ? props.data.instructors.find((item) => item.id === profile.id) : undefined
+
+  const openStudentImport = () => setStudentImportOpen(true)
 
   const submitStudent = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -206,7 +212,8 @@ export function ManagementPage(props: Props) {
   const closeModal = () => { setModal(null); setFormError('') }
 
   return <>
-    <div className="page-heading-row"><div><p className="eyebrow">{titleConfig.eyebrow}</p><h1>{titleConfig.title}</h1><p className="page-description">{titleConfig.text}</p></div><div className="heading-actions"><span className="subtle-count"><TitleIcon />{titleConfig.count}</span>{section === 'Students' && <Button onClick={() => { setStudentDraft(emptyStudent); openAdd('student') }}><UserRoundPlus data-icon="inline-start" /> Add student</Button>}{section === 'Courses' && <Button onClick={() => { setCourseDraft(emptyCourse); openAdd('course') }}><CirclePlus data-icon="inline-start" /> Add course</Button>}{section === 'Instructors' && <><Button variant="outline" onClick={() => { setFormError(''); setAssignInstructor(''); setAssignCourse(''); openAdd('assignment') }}><BookOpen data-icon="inline-start" /> Assign course</Button><Button onClick={() => { setInstructorDraft(emptyInstructor); openAdd('instructor') }}><UserRoundPlus data-icon="inline-start" /> Add instructor</Button></>}{section === 'Enrollments' && <Button onClick={() => { setFormError(''); setEnrollStudent(''); setEnrollCourse(''); openAdd('enrollment') }}><CirclePlus data-icon="inline-start" /> New enrollment</Button>}</div></div>
+    <StudentCsvImport open={studentImportOpen} data={props.data} onClose={() => setStudentImportOpen(false)} onImport={(students) => { const imported = props.onImportStudents(students); if (imported > 0) setPage(1); return imported }} />
+    <div className="page-heading-row"><div><p className="eyebrow">{titleConfig.eyebrow}</p><h1>{titleConfig.title}</h1><p className="page-description">{titleConfig.text}</p></div><div className="heading-actions"><span className="subtle-count"><TitleIcon />{titleConfig.count}</span>{section === 'Students' && <><Button variant="outline" onClick={openStudentImport}><Upload data-icon="inline-start" /> Import CSV</Button><Button onClick={() => { setStudentDraft(emptyStudent); openAdd('student') }}><UserRoundPlus data-icon="inline-start" /> Add student</Button></>}{section === 'Courses' && <Button onClick={() => { setCourseDraft(emptyCourse); openAdd('course') }}><CirclePlus data-icon="inline-start" /> Add course</Button>}{section === 'Instructors' && <><Button variant="outline" onClick={() => { setFormError(''); setAssignInstructor(''); setAssignCourse(''); openAdd('assignment') }}><BookOpen data-icon="inline-start" /> Assign course</Button><Button onClick={() => { setInstructorDraft(emptyInstructor); openAdd('instructor') }}><UserRoundPlus data-icon="inline-start" /> Add instructor</Button></>}{section === 'Enrollments' && <Button onClick={() => { setFormError(''); setEnrollStudent(''); setEnrollCourse(''); openAdd('enrollment') }}><CirclePlus data-icon="inline-start" /> New enrollment</Button>}</div></div>
 
     {section !== 'Enrollments' && <div className="toolbar"><label className="toolbar-search"><Search /><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1) }} placeholder={section === 'Students' ? 'Search by name, ID or email' : section === 'Courses' ? 'Search by course ID or name' : 'Search by instructor or department'} aria-label={`Search ${section.toLowerCase()}`} /><kbd>/</kbd></label>
       {section === 'Students' && <><label className="filter-select"><Filter /><select aria-label="Filter by department" value={departmentFilter} onChange={(event) => { setDepartmentFilter(event.target.value); setPage(1) }}><option value="all">All departments</option>{departments.map((department) => <option key={department}>{department}</option>)}</select><ChevronDown /></label><label className="filter-select"><SlidersHorizontal /><select aria-label="Filter by GPA" value={gpaFilter} onChange={(event) => { setGpaFilter(event.target.value); setPage(1) }}><option value="all">Any GPA</option><option value="honors">Honors · 3.70+</option><option value="good">Good · 3.00–3.69</option><option value="developing">Developing · under 3.00</option></select><ChevronDown /></label><label className="filter-select sort-filter"><ArrowDownUp /><select aria-label="Sort students" value={sort} onChange={(event) => setSort(event.target.value)}><option value="default">Sort: default</option><option value="name">Name A–Z</option><option value="id">Student ID</option><option value="gpa">Highest GPA</option></select><ChevronDown /></label></>}
